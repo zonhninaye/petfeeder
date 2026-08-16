@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pet Feeder Control Panel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            text-align: center;
+            padding: 50px;
+        }
+        .card {
+            background: white;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #status {
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 15px;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>🐾 Smart Pet Feeder</h2>
+        <p>Please switch on to feed</p>
+        
+        
+        <button onclick="feedPet()">Feed Now 🍖</button>
+        
+        <p>Status: <span id="status">Connecting...</span></p>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        
+        const firebaseConfig = {
+            databaseURL: "https://smartpetfeeder-b8318-default-rtdb.asia-southeast1.firebasedatabase.app"
+        };
+
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        
+        window.feedPet = function() {
+            const statusRef = ref(db, 'PetFeeder/status');
+            set(statusRef, 'ON')
+                .then(() => {
+                    alert("Feeding ! 🐱");
+                })
+                .catch((error) => {
+                    alert("Error occurs: " + error.message);
+                });
+        };
+
+        
+        const statusRef = ref(db, 'PetFeeder/status');
+        onValue(statusRef, (snapshot) => {
+            const data = snapshot.val();
+            document.getElementById('status').innerText = data ? data : "OFF";
+        });
+    </script>
+
+</body>
+</html>
